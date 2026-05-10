@@ -1,8 +1,8 @@
 import { getServerSession } from 'next-auth/next';
-import authOptions from '@/server/auth';
+import { authOptions } from '@/server/auth';
 
 export default async function AdminPage() {
-  const session = await getServerSession(authOptions());
+  const session = await getServerSession(authOptions);
   return (
     <div className="max-w-3xl mx-auto mt-28 p-8 border rounded bg-white shadow">
       <h1 className="text-2xl font-bold mb-4">Halaman Admin</h1>

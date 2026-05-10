@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { prisma } from "@/server/prisma";
 import Link from "next/link";
+import AddToCartButton from "@/components/AddToCartButton";
 
 export default async function ProductDetail({ params }: { params: { id: string } }) {
   const product = await prisma.product.findUnique({
@@ -49,6 +50,7 @@ export default async function ProductDetail({ params }: { params: { id: string }
               <div className="text-sm text-zinc-500">Stock: {product.stock}</div>
               <div className="text-xs text-zinc-400 mt-1">ID: {product.id}</div>
             </div>
+            <AddToCartButton product={{ id: product.id, name: product.name, price: product.price, stock: product.stock }} images={product.images} />
           </div>
         </div>
       </main>

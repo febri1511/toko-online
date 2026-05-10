@@ -1,3 +1,4 @@
+import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import { verifyPassword } from './hash';
 import type { AuthOptions } from 'next-auth';
@@ -40,7 +41,7 @@ export const authOptions: AuthOptions = {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
+        token.role = (user as { role?: string }).role;
       }
       return token;
     },
