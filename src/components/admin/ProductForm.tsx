@@ -26,7 +26,28 @@ interface ProductFormProps {
 export default function ProductForm({ product, categories, onSubmit, onUpdate, submitLabel }: ProductFormProps) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState('');
+  const [imagePreview, setImagePreview] = useState(product?.images[0]?.url || '');
+  const [uploading, setUploading] = useState(false);
   const router = useRouter();
+
+  async function handleImageUpload(file: File) {
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/products/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.url) setImagePreview(data.url);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    handleImageUpload(file);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,7 +60,7 @@ export default function ProductForm({ product, categories, onSubmit, onUpdate, s
       price: Number(formData.get('price')),
       stock: Number(formData.get('stock')),
       categoryId: formData.get('categoryId') as string,
-      imageUrl: formData.get('imageUrl') as string,
+      imageUrl: imagePreview,
       isActive: formData.get('isActive') === 'on',
     };
 
@@ -89,9 +110,15 @@ export default function ProductForm({ product, categories, onSubmit, onUpdate, s
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-1">Image URL</label>
-          <input name="imageUrl" type="url" defaultValue={product?.images[0]?.url ?? ''} placeholder="https://..." className="w-full border border-zinc-300 dark:border-zinc-600 rounded px-3 py-2 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100" />
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-1">Image</label>
+          <input type="file" accept="image/*" onChange={handleFileChange} className="text-sm text-zinc-700 dark:text-zinc-200" />
+          <input type="hidden" name="imageUrl" value={imagePreview} />
+          {uploading && <p className="text-xs text-zinc-500">Uploading...</p>}
+          {imagePreview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imagePreview} alt="Preview" className="w-24 h-24 object-cover rounded border border-zinc-300 dark:border-zinc-600" />
+          )}
         </div>
         <div className="flex items-center gap-2">
           <input name="isActive" type="checkbox" defaultChecked={product ? product.isActive : true} className="w-4 h-4" />
@@ -100,7 +127,7 @@ export default function ProductForm({ product, categories, onSubmit, onUpdate, s
       </div>
 
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={pending} className="rounded bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+        <button type="submit" disabled={pending || uploading} className="rounded bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
           {pending ? 'Saving...' : submitLabel}
         </button>
         <Link href="/admin/products" className="rounded border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
