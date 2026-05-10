@@ -23,6 +23,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Products
           </Link>
           <Link
+            href="/admin/orders"
+            className="block px-3 py-2 rounded text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            Orders
+          </Link>
+          <Link
             href="/admin"
             className="block px-3 py-2 rounded text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
